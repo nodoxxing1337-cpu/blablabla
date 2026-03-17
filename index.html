@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Bright</title>
+    <style>
+        /* Сброс стилей и яркие градиенты */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            background: linear-gradient(145deg, #8B5CF6 0%, #EC4899 50%, #F59E0B 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Главное окно — стилизовано под Telegram, но ярче */
+        .telegram-wrapper {
+            width: 1300px;
+            max-width: 100%;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border-radius: 36px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3), 0 0 0 2px rgba(255, 255, 255, 0.5) inset;
+            display: flex;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+
+        /* Боковая панель (яркая) */
+        .sidebar {
+            width: 320px;
+            background: linear-gradient(180deg, #7C3AED 0%, #C026D3 100%);
+            border-right: 3px solid rgba(255,215,0,0.5);
+            display: flex;
+            flex-direction: column;
+            color: white;
+        }
+
+        /* Профиль пользователя */
+        .profile {
+            padding: 25px 20px;
+            background: rgba(255,255,255,0.15);
+            border-bottom: 2px solid #FCD34D;
+        }
+
+        .user-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(45deg, #FBBF24, #F87171);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: #4C1D95;
+            border: 3px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .user-text h3 {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .user-text p {
+            font-size: 14px;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .online-dot {
+            width: 10px;
+            height: 10px;
+            background: #4ADE80;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 10px #4ADE80;
+        }
+
+        /* Поиск */
+        .search-box {
+            padding: 15px 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(5px);
+            color: white;
+            font-size: 15px;
+            border: 2px solid transparent;
+            transition: 0.2s;
+        }
+
+        .search-box input::placeholder {
+            color: rgba(255,255,255,0.8);
+            font-weight: 300;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #FCD34D;
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        /* Список чатов */
+        .chats-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 10px;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 15px;
+            margin: 6px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            transition: 0.2s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .chat-item.active {
+            background: rgba(253, 224, 71, 0.3);
+            border-color: #FDE047;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 12px rgba(250, 204, 21, 0.4);
+        }
+
+        .chat-item:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.02);
+        }
+
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #FFD166, #FF934F);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #2d1b3c;
+            border: 2px solid white;
+        }
+
+        .chat-info {
+            flex: 1;
+        }
+
+        .chat-name {
+            font-weight: 700;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .chat-time {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .chat-message {
+            font-size: 14px;
+            opacity: 0.9;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 160px;
+        }
+
+        .unread-badge {
+            background: #FCD34D;
+            color: #4C1D95;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 30px;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+
+        /* Основная область чата */
+        .main-chat {
+            flex: 1;
+            background: linear-gradient(135deg, #FDF4E3 0%, #FFF0D9 100%);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Шапка чата */
+        .chat-header {
+            padding: 20px 25px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-bottom: 3px solid #F59E0B;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .header-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(145deg, #F97316, #DC2626);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+            font-weight: bold;
+            border: 2px solid #FDE047;
+        }
+
+        .header-info h2 {
+            font-size: 20px;
+            color: #2D1B3C;
+        }
+
+        .header-info p {
+            font-size: 14px;
+            color: #059669;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Область сообщений */
+        .messages-area {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-image: radial-gradient(circle at 20% 30%, rgba(251, 191, 36, 0.1) 0%, transparent 30%);
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 28px;
+            font-size: 15px;
+            line-height: 1.4;
+            position: relative;
+            animation: popIn 0.2s ease;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.incoming {
+            align-self: flex-start;
+            background: white;
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: 2px solid #FCD34D;
+        }
+
+        .message.outgoing {
+            align-self: flex-end;
+            background: linear-gradient(145deg, #D946EF, #F97316);
+            color: white;
+            border-bottom-right-radius: 6px;
+            box-shadow: 0 4px 15px rgba(217, 70, 239, 0.4);
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        /* Нижняя панель ввода */
+        .input-area {
+            padding: 20px 25px;
+            background: rgba(255, 241, 219, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            border-top: 3px solid #F59E0B;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 16px 22px;
+            border: none;
+            border-radius: 40px;
+            background: white;
+            font-size: 15px;
+            border: 2px solid transparent;
+            transition: 0.2s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .input-area input:focus {
+            outline: none;
+            border-color: #F97316;
+        }
+
+        .send-btn {
+            width: 54px;
+            height: 54px;
+            border-radius: 30px;
+            background: linear-gradient(145deg, #F97316, #DC2626);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            border: 2px solid white;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1) rotate(5deg);
+            background: linear-gradient(145deg, #FB923C, #F87171);
+        }
+
+        /* Стили для emoji (упрощенно) */
+        .emoji-panel {
+            display: flex;
+            gap: 5px;
+            font-size: 24px;
+        }
+
+        .emoji-panel span {
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .emoji-panel span:hover {
+            transform: scale(1.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="telegram-wrapper">
+        <!-- Левая панель (чаты) -->
+        <div class="sidebar">
+            <div class="profile">
+                <div class="user-row">
+                    <div class="avatar">🌟</div>
+                    <div class="user-text">
+                        <h3>Космо Звездный</h3>
+                        <p><span class="online-dot"></span> В сети</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <input type="text" placeholder="🔍 Поиск...">
+            </div>
+
+            <div class="chats-list" id="chatsList">
+                <!-- Динамически генерируем через JS или сразу пропишем -->
+            </div>
+        </div>
+
+        <!-- Основной экран чата -->
+        <div class="main-chat">
+            <div class="chat-header" id="chatHeader">
+                <div class="header-avatar" id="headerAvatar">👾</div>
+                <div class="header-info">
+                    <h2 id="headerName">Кибер-брат</h2>
+                    <p><span class="online-dot"></span> онлайн</p>
+                </div>
+            </div>
+
+            <!-- Сообщения -->
+            <div class="messages-area" id="messagesArea">
+                <!-- Сюда будут вставляться сообщения -->
+            </div>
+
+            <!-- Ввод сообщения и emoji -->
+            <div class="input-area">
+                <div class="emoji-panel">
+                    <span onclick="addEmoji('😎')">😎</span>
+                    <span onclick="addEmoji('🔥')">🔥</span>
+                    <span onclick="addEmoji('🌈')">🌈</span>
+                    <span onclick="addEmoji('👾')">👾</span>
+                    <span onclick="addEmoji('⭐')">⭐</span>
+                </div>
+                <input type="text" id="messageInput" placeholder="Написать сообщение..." onkeypress="handleKeyPress(event)">
+                <button class="send-btn" onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ----- ДАННЫЕ (имитация базы данных) -----
+        let chats = [
+            { id: 1, name: 'Кибер-брат', avatar: '👾', lastMsg: 'Йо, ты где?', time: '12:45', unread: 2, online: true, messages: [
+                { text: 'Привет! Готов к приключениям?', incoming: true, time: '12:30' },
+                { text: 'Ага, что там по проекту?', incoming: false, time: '12:32' },
+                { text: 'Йо, ты где? Я уже на месте', incoming: true, time: '12:45' }
+            ]},
+            { id: 2, name: 'Солнечная', avatar: '🌻', lastMsg: 'Смотри какой закат!', time: '11:20', unread: 0, online: true, messages: [
+                { text: 'Смотри какой закат!', incoming: true, time: '11:20' }
+            ]},
+            { id: 3, name: 'Рокер 2000', avatar: '🎸', lastMsg: 'Битва групп в пятницу', time: 'вчера', unread: 5, online: false, messages: [
+                { text: 'Битва групп в пятницу, ты с нами?', incoming: true, time: 'вчера' },
+                { text: 'Я в деле!', incoming: false, time: 'вчера' }
+            ]},
+            { id: 4, name: 'Кот Ученый', avatar: '🐈', lastMsg: 'Мур мяу...', time: '10:05', unread: 1, online: true, messages: [
+                { text: 'Мур мяу... принеси рыбу', incoming: true, time: '10:05' }
+            ]},
+            { id: 5, name: 'Zебра', avatar: '🦓', lastMsg: 'Полоски наше всё', time: '09:44', unread: 0, online: false, messages: [
+                { text: 'Обожаю полоски', incoming: true, time: '09:44' }
+            ]}
+        ];
+
+        let currentChatId = 1; // по умолчанию первый чат
+
+        // ----- Функции отрисовки -----
+
+        function renderChatList() {
+            const listContainer = document.getElementById('chatsList');
+            listContainer.innerHTML = '';
+            chats.forEach(chat => {
+                const chatDiv = document.createElement('div');
+                chatDiv.className = `chat-item ${chat.id === currentChatId ? 'active' : ''}`;
+                chatDiv.setAttribute('onclick', `switchChat(${chat.id})`);
+
+                chatDiv.innerHTML = `
+                    <div class="chat-avatar">${chat.avatar}</div>
+                    <div class="chat-info">
+                        <div class="chat-name">
+                            ${chat.name}
+                            <span class="chat-time">${chat.time}</span>
+                        </div>
+                        <div class="chat-message">
+                            ${chat.lastMsg}
+                            ${chat.unread > 0 ? `<span class="unread-badge">${chat.unread}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+                listContainer.appendChild(chatDiv);
+            });
+        }
+
+        function renderMessages() {
+            const chat = chats.find(c => c.id === currentChatId);
+            if (!chat) return;
+
+            // обновим шапку
+            document.getElementById('headerAvatar').innerText = chat.avatar;
+            document.getElementById('headerName').innerText = chat.name;
+
+            const messagesArea = document.getElementById('messagesArea');
+            messagesArea.innerHTML = '';
+
+            chat.messages.forEach(msg => {
+                const msgDiv = document.createElement('div');
+                msgDiv.className = `message ${msg.incoming ? 'incoming' : 'outgoing'}`;
+                msgDiv.innerHTML = `${msg.text}<div class="message-time">${msg.time}</div>`;
+                messagesArea.appendChild(msgDiv);
+            });
+            // Скролл вниз
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        // Переключение чата
+        window.switchChat = function(chatId) {
+            currentChatId = chatId;
+            renderChatList();
+            renderMessages();
+        };
+
+        // Отправка сообщения
+        window.sendMessage = function() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (text === '') return;
+
+            const chat = chats.find(c => c.id === currentChatId);
+            if (!chat) return;
+
+            // Добавляем новое сообщение (исходящее)
+            const now = new Date();
+            const timeStr = `${now.getHours()}:${now.getMinutes().toString().padStart(2,'0')}`;
+            chat.messages.push({
+                text: text,
+                incoming: false,
+                time: timeStr
+            });
+
+            // Обновляем последнее сообщение и время в списке чатов
+            chat.lastMsg = text;
+            chat.time = timeStr;
+            // добавим уведомление (для демо) — но входящие не эмулируем, оставим так.
+
+            renderMessages();
+            renderChatList(); // обновить список
+
+            input.value = ''; // очистить
+
+            // Эмуляция ответа через 2 секунды (для красоты)
+            if (chat.id === currentChatId) {
+                setTimeout(() => {
+                    const answerChat = chats.find(c => c.id === currentChatId);
+                    if (!answerChat) return;
+                    const answerTime = `${new Date().getHours()}:${new Date().getMinutes().toString().padStart(2,'0')}`;
+                    answerChat.messages.push({
+                        text: 'Круто! 😎 (авто-ответ)',
+                        incoming: true,
+                        time: answerTime
+                    });
+                    answerChat.lastMsg = 'Круто! 😎 (авто-ответ)';
+                    answerChat.time = answerTime;
+                    renderMessages();
+                    renderChatList();
+                }, 2000);
+            }
+        };
+
+        // Добавление эмодзи в инпут
+        window.addEmoji = function(emoji) {
+            const input = document.getElementById('messageInput');
+            input.value += emoji;
+            input.focus();
+        };
+
+        // Отправка по Enter
+        window.handleKeyPress = function(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        };
+
+        // Инициализация
+        renderChatList();
+        renderMessages();
+    </script>
+</body>
+</html>
